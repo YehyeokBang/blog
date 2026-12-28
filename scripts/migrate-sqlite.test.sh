@@ -48,7 +48,9 @@ run_migration
 readonly BROKEN_MIGRATION_DIRECTORY="$TEST_DIRECTORY/broken-migrations"
 mkdir -p "$BROKEN_MIGRATION_DIRECTORY"
 cp "$REPOSITORY_ROOT/backend/src/main/resources/db/migration/V1__post_engagement.sql" "$BROKEN_MIGRATION_DIRECTORY/"
-cat >"$BROKEN_MIGRATION_DIRECTORY/V2__broken.sql" <<'SQL'
+# The first run already applied every migration in the repository.
+readonly NEXT_VERSION="$(sqlite3 "$DATABASE" 'SELECT MAX(version) + 1 FROM schema_migration;')"
+cat >"$BROKEN_MIGRATION_DIRECTORY/V${NEXT_VERSION}__broken.sql" <<'SQL'
 CREATE TABLE should_rollback (id INTEGER PRIMARY KEY);
 CREATE TABLE should_rollback (id INTEGER PRIMARY KEY);
 SQL
@@ -58,6 +60,6 @@ if env DATABASE="$DATABASE" MIGRATION_DIRECTORY="$BROKEN_MIGRATION_DIRECTORY" ba
     exit 1
 fi
 [[ "$(sqlite3 "$DATABASE" "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'should_rollback';")" == "0" ]]
-[[ "$(sqlite3 "$DATABASE" 'SELECT COUNT(*) FROM schema_migration WHERE version = 2;')" == "0" ]]
+[[ "$(sqlite3 "$DATABASE" "SELECT COUNT(*) FROM schema_migration WHERE version = $NEXT_VERSION;")" == "0" ]]
 
 printf '%s\n' 'SQLite engagement migration checks passed.'

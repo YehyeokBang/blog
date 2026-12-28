@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import matter from 'gray-matter';
-import { z } from 'zod';
+import { parsePostMetadata, type PostFields } from './post-metadata';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
@@ -16,20 +16,7 @@ import { calculateReadingTime } from './utils';
 
 const postsDirectory = path.join(process.cwd(), '../content/posts');
 
-// Frontmatter schema
-const frontmatterSchema = z.object({
-  title: z.string(),
-  date: z.union([
-    z.string().transform((str) => str.split('T')[0]),
-    z.date().transform((d) => d.toISOString().split('T')[0])
-  ]), // YYYY-MM-DD
-  description: z.string().optional(),
-  tags: z.array(z.string()).optional(),
-  thumbnail: z.string().optional(),
-  draft: z.boolean().optional(),
-}).strict();
-
-export type PostMetadata = z.infer<typeof frontmatterSchema> & {
+export type PostMetadata = PostFields & {
   slug: string;
   readingTime: number;
 };
@@ -41,9 +28,19 @@ export type Post = {
 };
 
 // Rehype plugin to validate images
-const rehypeValidateImages: Plugin<[{ slug: string }], Root> = (options) => {
+const rehypePostElements: Plugin<[{ slug: string }], Root> = (options) => {
   return (tree) => {
+    // This original TOC links to repeated bold paragraphs rather than headings.
+    const seen = new Set<string>();
     visit(tree, 'element', (node) => {
+      if (options.slug === 'til-paging-with-limit-and-offset' && node.tagName === 'strong') {
+        const [text] = node.children;
+        if (text?.type === 'text' && /^인덱스가 (있는|없는) 경우$/.test(text.value)) {
+          const id = text.value.replaceAll(' ', '-');
+          node.properties.id = seen.has(id) ? id + '-1' : id;
+          seen.add(id);
+        }
+      }
       if (node.tagName === 'img' && node.properties && typeof node.properties.src === 'string') {
         const src = node.properties.src;
         
@@ -72,7 +69,7 @@ export async function getPostMetadataBySlug(slug: string): Promise<PostMetadata 
     const fullPath = path.join(postsDirectory, `${slug}.md`);
     const fileContents = await fs.readFile(fullPath, 'utf8');
     const { data, content } = matter(fileContents);
-    const parsedData = frontmatterSchema.parse(data);
+    const parsedData = parsePostMetadata(data, content);
 
     return {
       ...parsedData,
@@ -106,14 +103,14 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
     const { data, content } = matter(fileContents);
     
     // Fail-fast validation for Frontmatter
-    const parsedData = frontmatterSchema.parse(data);
+    const parsedData = parsePostMetadata(data, content);
 
     // Parse Markdown to HTML
     const processedContent = await unified()
       .use(remarkParse)
       .use(remarkGfm)
       .use(remarkRehype, { allowDangerousHtml: true })
-      .use(rehypeValidateImages, { slug }) // fail-fast image validation
+      .use(rehypePostElements, { slug }) // fail-fast image validation
       .use(rehypeSlug)
       .use(rehypePrettyCode, {
         theme: 'github-dark', // default theme, can be changed
@@ -148,5 +145,5 @@ export async function getAllPosts(): Promise<PostMetadata[]> {
 
   // Filter out nulls and drafts, and sort by date
   const validPosts = posts.filter((post): post is PostMetadata => post != null && post.draft !== true);
-  return validPosts.sort((post1, post2) => (post1.date > post2.date ? -1 : 1));
+  return validPosts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }

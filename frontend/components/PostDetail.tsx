@@ -36,6 +36,12 @@ export default function PostDetail({ initialPost }: { initialPost: PostRefreshPa
         <div className="mb-lg">
           <Link
             href="/"
+            onNavigate={(event) => {
+              if (history.state?.fromFeed === window.location.pathname) {
+                event.preventDefault();
+                history.back();
+              }
+            }}
             className="inline-flex items-center text-[14px] font-semibold text-muted hover:text-ink transition-colors"
           >
             {"< 목록"}
@@ -43,7 +49,7 @@ export default function PostDetail({ initialPost }: { initialPost: PostRefreshPa
         </div>
 
         <header id="article-header" className="mb-xl pb-lg border-b border-hairline-soft">
-          <h1 className="text-display-md font-extrabold text-ink mb-md leading-tight">
+          <h1 className="text-display-md font-extrabold text-ink mb-md leading-tight wrap-anywhere break-keep">
             {post.metadata.title}
           </h1>
           <div className="flex flex-col sm:flex-row sm:items-center sm:flex-wrap gap-y-2 gap-x-sm text-muted text-body-md">
@@ -71,9 +77,11 @@ export default function PostDetail({ initialPost }: { initialPost: PostRefreshPa
 
         <AiSummary slug={post.metadata.slug} />
 
-        <div className="block lg:hidden mb-lg p-md bg-surface-soft rounded-lg border border-hairline-soft">
-          <TOC key={refreshVersion} variant="inline" contentVersion={refreshVersion} />
-        </div>
+        {!post.metadata.hasManualToc && (
+          <div className="block lg:hidden mb-lg p-md bg-surface-soft rounded-lg border border-hairline-soft">
+            <TOC key={refreshVersion} variant="inline" contentVersion={refreshVersion} />
+          </div>
+        )}
 
         <PostContent content={post.content} />
 
@@ -82,9 +90,11 @@ export default function PostDetail({ initialPost }: { initialPost: PostRefreshPa
         <CommentSection slug={post.metadata.slug} />
       </article>
 
-      <aside className="hidden lg:block w-[250px] shrink-0">
-        <TOC key={refreshVersion} variant="sidebar" contentVersion={refreshVersion} />
-      </aside>
+      {!post.metadata.hasManualToc && (
+        <aside className="hidden lg:block w-[250px] shrink-0">
+          <TOC key={refreshVersion} variant="sidebar" contentVersion={refreshVersion} />
+        </aside>
+      )}
     </div>
   );
 }

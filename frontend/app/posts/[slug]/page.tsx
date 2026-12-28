@@ -1,4 +1,4 @@
-import { getPostBySlug, getPostMetadataBySlug, getPostSlugs } from "@/lib/markdown";
+import { getPostBySlug, getPostMetadataBySlug, getAllPosts } from "@/lib/markdown";
 import { toPostRefreshPayload } from "@/lib/content-refresh";
 import { notFound } from "next/navigation";
 import PostDetail from "@/components/PostDetail";
@@ -6,8 +6,8 @@ import { Metadata } from "next";
 import { SITE_URL } from "@/lib/constants";
 
 export async function generateStaticParams() {
-  const slugs = await getPostSlugs();
-  return slugs.map((slug) => ({
+  const posts = await getAllPosts();
+  return posts.map(({ slug }) => ({
     slug,
   }));
 }

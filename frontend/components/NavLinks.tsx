@@ -5,27 +5,27 @@ import { usePathname } from "next/navigation";
 
 export default function NavLinks() {
   const pathname = usePathname();
-  
-  const isArticlesActive = pathname === "/" || pathname.startsWith("/posts");
+
+  const isFeedActive = pathname === "/" || pathname.startsWith("/posts");
   const isAboutActive = pathname === "/about";
 
   return (
     <>
-      <Link 
-        href="/" 
+      <Link
+        href="/"
         className={`text-[15px] transition-all ${
-          isArticlesActive 
-            ? "font-semibold text-ink hover:opacity-80" 
+          isFeedActive
+            ? "font-semibold text-ink hover:opacity-80"
             : "font-medium text-muted hover:text-ink"
         }`}
       >
-        아티클
+        피드
       </Link>
-      <Link 
-        href="/about" 
+      <Link
+        href="/about"
         className={`text-[15px] transition-all ${
-          isAboutActive 
-            ? "font-semibold text-ink hover:opacity-80" 
+          isAboutActive
+            ? "font-semibold text-ink hover:opacity-80"
             : "font-medium text-muted hover:text-ink"
         }`}
       >

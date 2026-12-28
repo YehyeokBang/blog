@@ -4,6 +4,9 @@ OpenSpec은 기능별 현재 요구사항과 변경 중인 요구사항을 구�
 
 ## Base specs
 
+- [ai-security](specs/ai-security/spec.md)
+- [ai-summary](specs/ai-summary/spec.md)
+- [ai-summary-progress](specs/ai-summary-progress/spec.md)
 - [analytics](specs/analytics/spec.md)
 - [backend-comment-api](specs/backend-comment-api/spec.md)
 - [backend-container-deployment](specs/backend-container-deployment/spec.md)
@@ -14,6 +17,8 @@ OpenSpec은 기능별 현재 요구사항과 변경 중인 요구사항을 구�
 - [sqlite-local-backup](specs/sqlite-local-backup/spec.md)
 
 ## 진행 중 change
+
+- [unify-til-feed](changes/unify-til-feed/proposal.md) — TIL·이슈 이관과 개인 통합 피드, 기존 글과 운영 데이터 보존
 
 - [feed-ui-accessibility](changes/feed-ui-accessibility/proposal.md) — 피드 tag overflow 단서, 카드 전체 link와 키보드 포커스 UX
 - [mobile-scroll-ux](changes/mobile-scroll-ux/proposal.md) — 고정 header, 점진적 당겨서 새로고침, 상단 이동과 전체 목차 UX

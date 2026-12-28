@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  fetchAllEngagements,
   getLikeCountWidth,
   parseEngagementPage,
   parseEngagementResponse,
@@ -51,4 +52,24 @@ test("피드 반응 상태는 미확인 count와 실제 0을 구분한다", () =
 test("피드 반응 상태는 실패와 누락 응답을 오류로 구분한다", () => {
   assert.deepEqual(resolveFeedEngagementState(null, "test-post", true), { status: "error" });
   assert.deepEqual(resolveFeedEngagementState(new Map(), "test-post", false), { status: "error" });
+});
+
+test("101번째 글 조회에 실패하면 부분 결과를 버리고 처음부터 재시도한다", async t => {
+  const pages: number[] = [];
+  t.mock.method(globalThis, "fetch", async (input: string) => {
+    const params = new URL(input, "http://localhost").searchParams;
+    assert.equal(params.get("size"), "100");
+    const page = Number(params.get("page"));
+    pages.push(page);
+    if (pages.length === 2) return new Response(null, { status: 503 });
+    const content = Array.from({ length: page ? 1 : 100 }, (_, i) => ({
+      slug: "post-" + (page * 100 + i), likeCount: 1, commentCount: 2,
+    }));
+    return Response.json({ content, page, size: 100, totalElements: 101, totalPages: 2, last: page === 1 });
+  });
+  await assert.rejects(fetchAllEngagements());
+  const result = await fetchAllEngagements();
+  assert.equal(result.size, 101);
+  assert.equal(result.get("post-100")?.commentCount, 2);
+  assert.deepEqual(pages, [0, 1, 0, 1]);
 });
