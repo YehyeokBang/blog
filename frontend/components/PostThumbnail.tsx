@@ -15,11 +15,11 @@ export default function PostThumbnail({ src, alt, type = 'list', priority = fals
   const [loaded, setLoaded] = useState(false);
   
   const containerClass = isList
-    ? 'w-full aspect-[800/440] sm:w-[260px] sm:h-auto relative overflow-hidden rounded-lg bg-surface-muted'
+    ? 'feed-thumbnail shrink-0 relative overflow-hidden rounded-md bg-surface-muted'
     : 'w-full aspect-[800/440] max-h-[350px] relative overflow-hidden rounded-xl bg-surface-muted mb-xl';
     
   const imageClass = isList 
-    ? 'object-cover object-center group-has-[.post-card-link:hover]/card:scale-105'
+    ? 'object-cover object-center group-hover/card:scale-105'
     : 'object-cover object-center';
 
   return (
@@ -35,7 +35,7 @@ export default function PostThumbnail({ src, alt, type = 'list', priority = fals
         alt={alt}
         fill
         priority={priority}
-        sizes={isList ? "(max-width: 640px) 100vw, 260px" : "(max-width: 800px) 100vw, 800px"}
+        sizes={isList ? "(max-width: 700px) 23vw, (max-width: 1000px) 19vw, 181px" : "(max-width: 800px) 100vw, 800px"}
         className={isList
           ? `${imageClass} transition-[opacity,transform] duration-300 motion-reduce:transition-none ${loaded ? 'opacity-100' : 'opacity-0'}`
           : imageClass}

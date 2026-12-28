@@ -6,6 +6,7 @@ import BackToTopButton from "./BackToTopButton";
 import { ContentRefreshProvider, useContentRefresh } from "./ContentRefreshContext";
 import { ContentScrollProvider } from "./ContentScrollContext";
 import PullToRefresh from "./PullToRefresh";
+import { markFeedArrival } from "./useFeedNavigation";
 import SiteHeader from "./SiteHeader";
 import { isPullRefreshRoute, shouldResetContentScroll } from "@/lib/scroll-ux";
 
@@ -17,6 +18,7 @@ function ContentScrollShellBody({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (shouldResetContentScroll(previousPathnameRef.current, pathname)) {
+      markFeedArrival(pathname);
       scrollContainer?.scrollTo({ top: 0, behavior: "auto" });
     }
 

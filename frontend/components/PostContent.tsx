@@ -1,6 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
+
+function followSection(event: MouseEvent<HTMLDivElement>) {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+  if (!link || link.target || !link.hash || link.origin !== location.origin ||
+      link.pathname !== location.pathname || link.search !== location.search) return;
+
+  const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+  if (!heading) return;
+  event.preventDefault();
+  // Keep the corresponding feed directly behind this article in session history.
+  history.replaceState(history.state, "", link.href);
+  heading.scrollIntoView();
+}
 
 export default function PostContent({ content }: { content: string }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -65,6 +79,7 @@ export default function PostContent({ content }: { content: string }) {
   return (
     <div
       ref={contentRef}
+      onClick={followSection}
       className="post-content w-full"
       dangerouslySetInnerHTML={{ __html: content }}
     />

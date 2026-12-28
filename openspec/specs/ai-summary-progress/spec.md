@@ -1,4 +1,9 @@
-## ADDED Requirements
+# ai-summary-progress
+
+## Purpose
+AI 요약 응답이 지연될 때 서버가 SSE 진행 메시지를 보내는 조건과 첫 요약 데이터 수신 시 화면을 전환하는 동작을 정의한다.
+
+## Requirements
 
 ### Requirement: AI 요약 진행 상태 SSE 스트리밍
 백엔드 시스템은 클라이언트가 AI 요약을 요청했을 때, 실제 요약 응답이 지연되는 경우 진행 상태를 알리는 메시지를 1.2초 간격으로 스트리밍(SSE)해야 한다(SHALL). 실제 응답이 도착하면 더미 스트림은 즉시 종료된다.

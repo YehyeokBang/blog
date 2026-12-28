@@ -9,6 +9,7 @@
 | [프로젝트 개요](project-overview.md) | 목표, 핵심 가치, 콘텐츠 식별 규칙 |
 | [기술 아키텍처](architecture.md) | 기술 스택, 실행·배포 구조, 운영 사전 조건 |
 | [로드맵](roadmap.md) | 제품 우선순위와 운영 방식 |
+| [TIL 이관](til-migration.md) | 원본 대조, 공개 후보와 보류 사유, 전환·복구 절차 |
 | [디자인 시스템](design.md) | 현재 디자인 원칙, 토큰, UI 동작 |
 | [Git 전략](git-strategy.md) | 브랜치, 커밋, PR, OpenSpec 종료 흐름 |
 | [페르소나](persona.md) | 운영자와 독자, 글쓰기 성향 |

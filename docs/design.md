@@ -60,24 +60,23 @@
 - 글 상세의 article은 최대 800px, desktop TOC 열은 250px이다.
 - 페이지 제목은 mobile 28px, desktop 40px과 `leading-tight`를 사용하고 첫 콘텐츠와 24px 간격을 둔다.
 - 기본 radius는 12px, 큰 surface는 14px 이상을 사용한다. tag는 pill 형태다.
-- 목록 항목은 mobile 48px, desktop 80px 간격으로 분리한다.
+- 피드 행은 위아래로 mobile 23px, desktop 30px 여백을 두고 가는 구분선으로 나눈다.
 
 ## 현재 컴포넌트 동작
 
 ### Header와 footer
 
-- Header는 높이 60px의 비스크롤 surface이며 약한 blur와 bottom hairline을 사용한다. Header와 main·footer는 같은 `100dvh` flex shell의 형제이고, main·footer만 전용 스크롤 surface 안에 둔다. 지원되는 coarse touch browser에서는 아티클 목록과 글 상세에서만 당김 새로고침을 제공하며, 최신 정적 콘텐츠 payload를 다시 읽는 동안 header·theme state는 유지한다. 소개 페이지는 당김 새로고침 대상이 아니다. 상태는 화면상 텍스트 없이 SVG progress ring으로 전달한다. 전용 스크롤 surface와 overscroll 제어로 iOS browser의 네이티브 새로고침 충돌을 줄이되, 브라우저 제스처의 완전 차단은 보장하지 않는다.
-- 왼쪽에는 `Yehyeok`, 오른쪽에는 아티클·소개 navigation과 theme toggle이 있다.
+- Header는 높이 60px의 비스크롤 surface이며 약한 blur와 bottom hairline을 사용한다. Header와 main·footer는 같은 `100dvh` flex shell의 형제이고, main·footer만 전용 스크롤 surface 안에 둔다. 지원되는 coarse touch browser에서는 피드와 글 상세에서만 당김 새로고침을 제공하며, 최신 정적 콘텐츠 payload를 다시 읽는 동안 header·theme state는 유지한다. 소개 페이지는 당김 새로고침 대상이 아니다. 상태는 화면상 텍스트 없이 SVG progress ring으로 전달한다. 전용 스크롤 surface와 overscroll 제어로 iOS browser의 네이티브 새로고침 충돌을 줄이되, 브라우저 제스처의 완전 차단은 보장하지 않는다.
+- 왼쪽에는 `Yehyeok`, 오른쪽에는 피드·소개 navigation과 theme toggle이 있다.
 - Footer는 GitHub와 소개 링크를 제공한다.
 
-### 아티클 피드
+### 통합 피드
 
-- 최신순 목록과 URL query 기반 tag filter를 제공한다.
-- 제목, 설명, 날짜, 읽기 시간, tag를 표시한다.
-- thumbnail이 있으면 mobile(`sm` 미만)에서는 글 정보 위의 가로 이미지로, `sm` 이상에서는 우측 고정 비율 이미지로 노출한다.
-- 태그를 제외한 카드 전체는 상세 페이지 링크이며 tag는 filter 링크로 독립 동작한다.
-- 피드 상단 가로 tag filter 목록은 오른쪽에 숨은 tag가 있을 때만 클릭을 막지 않는 우측 시각 단서를 보이고, overflow가 없거나 오른쪽 끝까지 스크롤하면 단서를 숨긴다.
-- 피드의 상세 링크와 tag 링크는 마우스 클릭의 미관을 해치지 않되, 키보드 탐색의 `focus-visible` 상태에서는 primary 색의 식별 가능한 ring 또는 outline을 표시한다.
+- 화면 낭독기용 제목 아래에 전체·아티클·학습·질문·독서, 최신순 또는 오래된순, 검색 버튼을 한 줄에 둔다. 선택한 필터와 키보드 포커스는 primary 색으로 표시한다.
+- 검색을 열면 아래 입력란에 포커스한다. 제목·설명·기존 태그를 검색하며 Escape로 닫으면 검색어를 지우고 검색 버튼에 포커스를 돌린다. `?tag=`는 정확히 일치하는 태그만 표시하며 별도로 해제할 수 있다.
+- 유형은 중립색 텍스트로 표시한다. 날짜, 읽는 시간, 제목, 최대 두 줄의 설명이나 본문 발췌, 좋아요·댓글 수를 제공한다. 반응 정보 조회 실패 시 다시 시도할 수 있다.
+- 명시한 thumbnail만 모든 화면에서 오른쪽에 배치한다. 작은 화면에서도 이미지 비율을 미리 확보하고 cover로 채운다.
+- 행 전체가 하나의 상세 링크다. 같은 탭에서 상세로 이동하면 브라우저 뒤로 가기와 `< 목록`으로 필터·검색어·정렬·읽던 위치를 복원한다. 브랜드는 맨 위 전체 최신순으로 초기화한다.
 
 ### 글 상세
 
@@ -85,7 +84,7 @@
 - 본문은 Markdown을 HTML로 변환하며 h1~h6, 목록, 표, 인용문, inline code를 공통 토큰으로 스타일링한다.
 - code block은 테마와 관계없이 GitHub Dark 계열 배경과 복사 버튼을 사용한다.
 - Desktop `lg` 이상에서는 실제 높이가 viewport 높이에서 120px을 뺀 값 이하일 때만 오른쪽 TOC를 sticky로 표시하고, 긴 TOC는 내부 scrollbar 없이 document flow에 둔다. 작은 화면의 inline TOC도 모든 item을 document flow에 표시한다.
-- TOC는 본문의 h1·h2를 추적하며 현재 section을 mint 색으로 강조한다.
+- 원문에 수동 목차가 있으면 자동 목차를 생략한다. TOC는 본문의 h1·h2를 추적하며 현재 section을 mint 색으로 강조한다.
 - 게시글 header가 fixed header 위로 사라진 뒤에만, viewport 상단 중앙(`top: 68px`)에 44×44px icon-only `ArrowUp` top control을 표시한다. control은 native button의 `맨 위로 이동` accessible name, visible focus indicator, motion preference를 따르는 top scroll과 절제된 glass/fallback surface를 유지한다.
 - 본문 아래에는 익명 profile 기반 댓글 작성과 댓글 목록이 있다.
 
@@ -96,7 +95,7 @@
 ## 반응형 기준
 
 - 기본 mobile-first layout을 사용한다.
-- `sm`(640px)부터 feed가 텍스트와 thumbnail의 가로 배치로 바뀐다.
+- 320px부터 피드 도구를 한 줄에 두고, 640px 미만에서는 정렬 아이콘을 숨겨 정렬 문구의 너비를 확보한다.
 - `md`(768px)부터 페이지 제목과 본문 일부의 typography가 커진다.
 - `lg`(1024px)부터 글 상세의 desktop TOC가 나타나고 mobile inline TOC는 숨긴다.
 

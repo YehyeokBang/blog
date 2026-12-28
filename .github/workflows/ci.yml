@@ -29,6 +29,15 @@ jobs:
           cd frontend
           npm run lint
 
+      - name: Test feed and content
+        run: |
+          node --test scripts/generate-posts-manifest.test.mjs scripts/til-migration.test.mjs
+          cd frontend
+          npm run test:content-refresh
+          npm run test:engagement
+          npm run test:feed-ui
+          npm run test:scroll-ux
+
       - name: Build Next.js
         # Provide a dummy URL for CI build to prevent SITE_URL production guard error
         env:
@@ -36,6 +45,11 @@ jobs:
         run: |
           cd frontend
           npm run build
+
+      - name: Check exported posts
+        run: |
+          node scripts/generate-posts-manifest.mjs
+          node scripts/check-post-export.mjs
 
   backend:
     runs-on: ubuntu-latest
